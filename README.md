@@ -88,14 +88,14 @@ The count varies between runs. Measured so far:
 
 | Setup | Runs | Two pairs nominated |
 |---|---|---|
-| Linux container, `--cpus 0.2` | 5,500 | 4 |
+| Linux container, `--cpus 0.2` | 7,000 | 6 |
 | Linux container, no CPU limit | 500 | 0 |
 | macOS, idle and with all cores busy | 6,000 | 0 |
 
 The gap between the two `PROPERTY_PAIR_VALIDATED` events is normally about 20 ms (Ta). The race needs it to be a few
-microseconds, which the CPU limit causes in about 1 of 700 runs.
+microseconds, which the CPU limit causes in about 1 of 350 runs.
 
-In all 4 unforced hits the pair nominated first was also confirmed first, so the component socket happened to use the
+In all 6 unforced hits the pair nominated first was also confirmed first, so the component socket happened to use the
 selected pair. The harmful order (confirmed in reverse, as on CI) is shown deterministically by the other tests.
 
 ## What the reproduction does

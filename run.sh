@@ -35,7 +35,7 @@ case "$scenario" in
     "$cli" run --rm --network "$network" --cpus "${CPUS:-0.2}" "$image" \
         "-Dtest=TwoAgentsTest#withoutInterference" \
         "-Diterations=${ITERATIONS:-1500}" "-DheadStartMillis=${HEAD_START_MS:-100}" 2>&1 \
-      | grep -E "runs broken|gap between|^\s+run [0-9]+:|^\s+(nominated|selected|controlling comp)" | awk '!seen[$0]++' || true
+      | awk '/^[0-9]+ of [0-9]+ runs broken$/ { on = 1 } /runs broken:$/ || /^\[(INFO|WARNING|ERROR)\]/ { on = 0 } on' || true
     ;;
   *)
     echo "Unknown scenario: ${scenario} (expected: deterministic, unforced)" >&2
