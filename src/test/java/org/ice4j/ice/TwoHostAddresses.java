@@ -4,14 +4,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import java.io.IOException;
-import java.net.DatagramPacket;
-import java.net.DatagramSocket;
 import java.net.Inet4Address;
 import java.net.Inet6Address;
 import java.net.InetAddress;
 import java.net.NetworkInterface;
-import java.net.SocketTimeoutException;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
@@ -105,31 +101,6 @@ final class TwoHostAddresses {
         toStream.setRemotePassword(from.getLocalPassword());
         for (LocalCandidate local : fromComponent.getLocalCandidates()) {
             remoteCandidate(toComponent, local);
-        }
-    }
-
-    /**
-     * Whether {@code socket} receives a datagram with {@code payload} within {@code timeoutMillis}. Other datagrams,
-     * e.g. STUN, are skipped.
-     */
-    static boolean receives(DatagramSocket socket, byte[] payload, long timeoutMillis) throws IOException {
-        long deadline = System.currentTimeMillis() + timeoutMillis;
-        byte[] buffer = new byte[1500];
-        while (true) {
-            long left = deadline - System.currentTimeMillis();
-            if (left <= 0) {
-                return false;
-            }
-            socket.setSoTimeout((int) left);
-            DatagramPacket packet = new DatagramPacket(buffer, buffer.length);
-            try {
-                socket.receive(packet);
-            } catch (SocketTimeoutException e) {
-                return false;
-            }
-            if (Arrays.equals(payload, 0, payload.length, packet.getData(), packet.getOffset(), packet.getLength())) {
-                return true;
-            }
         }
     }
 

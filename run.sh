@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Usage:
-#   ./run.sh              Deterministic tests: EqualPriorityPairsTest and TwoAgentsTest#whenTheOtherPairIsNominatedFirst
+#   ./run.sh              Deterministic tests: EqualPriorityPairsTest and TwoAgentsTest#whenThePairMissingFromTheValidListIsNominatedFirst
 #   ./run.sh unforced     TwoAgentsTest#withoutInterference: plain ICE, repeated, in a CPU-limited container
 #
 # Environment:
@@ -28,7 +28,7 @@ fi
 case "$scenario" in
   deterministic)
     "$cli" run --rm --network "$network" "$image" \
-        "-Dtest=EqualPriorityPairsTest,TwoAgentsTest#whenTheOtherPairIsNominatedFirst" 2>&1 \
+        "-Dtest=EqualPriorityPairsTest,TwoAgentsTest#whenThePairMissingFromTheValidListIsNominatedFirst" 2>&1 \
       | grep -vE "^\s+at |^\[ERROR\] *$|^\[ERROR\] (To see the full|Re-run Maven|For more information|\[Help 1\])" || true
     ;;
   unforced)
