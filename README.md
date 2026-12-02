@@ -6,6 +6,10 @@ agent has nominated a pair, it must not nominate another pair for the same compo
 
 Tested with ice4j `3.2-25-g05f5c66`. The code involved is unchanged on master (`80c19528`, 2026-11-24).
 
+Related: [jitsi/ice4j#43](https://github.com/jitsi/ice4j/issues/43) (candidates with the same priority) and
+[jitsi/ice4j#198](https://github.com/jitsi/ice4j/pull/198) (the protection against double nomination that this gets
+around).
+
 ## Summary
 
 Three defects combine:
@@ -149,7 +153,8 @@ Line numbers refer to ice4j `3.2-25-g05f5c66`.
    priority only, so `addToValidList` (:669) finds an "equal" pair already present and doesn't add the second one.
    `CandidatePair.validate` (:691) still marks it valid and fires `PROPERTY_PAIR_VALIDATED`.
 3. `DefaultNominator` (`NOMINATE_FIRST_VALID`, :136–145) calls `Agent.nominate` for each validated pair, on the
-   thread that processed the check response. `Agent.nominate` (:1879) refuses only if
+   thread that processed the check response. Both `DefaultNominator` (since
+   [#198](https://github.com/jitsi/ice4j/pull/198)) and `Agent.nominate` (:1879) skip the nomination only if
    `IceMediaStream.validListContainsNomineeForComponent` (:715, called at :1894) finds a nominated pair in the valid
    list. If the pair missing from the list is nominated first, the other pair passes the check:
    `CandidatePair.nominate` (:653) sets its flag, fires `PROPERTY_PAIR_NOMINATED`, and a triggered check with
