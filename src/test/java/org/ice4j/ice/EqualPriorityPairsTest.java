@@ -7,9 +7,11 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.lang.reflect.Field;
 import java.net.DatagramSocket;
 import java.net.InetSocketAddress;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import org.ice4j.Transport;
 import org.ice4j.TransportAddress;
@@ -72,8 +74,7 @@ class EqualPriorityPairsTest {
     /**
      * Defect 2. {@code IceMediaStream.validList} is a {@code TreeSet}, and {@code CandidatePair.compareTo} compares
      * priority only. Of two pairs with the same priority, the second one is not added, although {@code validate()}
-     * marks it valid and fires PAIR_VALIDATED for it. Here it shows as a nominated valid pair that
-     * {@code validListContainsNomineeForComponent} does not find.
+     * marks it valid and fires PAIR_VALIDATED for it.
      */
     @Test
     void validListHoldsEveryValidatedPair() throws Exception {
@@ -85,14 +86,24 @@ class EqualPriorityPairsTest {
         stream.addToValidList(ipv4Pair);
         assertTrue(ipv4Pair.isValid());
 
-        // DefaultNominator (NOMINATE_FIRST_VALID) nominates the IPv4 pair.
-        controlling.nominate(ipv4Pair);
-        assertTrue(ipv4Pair.isNominated());
-
         assertTrue(
-                stream.validListContainsNomineeForComponent(component),
-                "the nominated IPv4 pair is valid, but not in the valid list (same priority as the IPv6 pair: "
+                validList(stream).stream().anyMatch(pair -> pair == ipv4Pair),
+                "the IPv4 pair is valid, but not in the valid list (same priority as the IPv6 pair: "
                         + ipv4Pair.getPriority() + ")");
+    }
+
+    /**
+     * The valid list's contents. Read through reflection because ice4j has no accessor for it, and the one this test
+     * used before ({@code validListContainsNomineeForComponent}) is gone with the fix (jitsi/ice4j#329). Compared by
+     * identity, because a {@code TreeSet}'s {@code contains} would match the other pair of the same priority.
+     */
+    private static Collection<?> validList(IceMediaStream stream) throws ReflectiveOperationException {
+        Field field = IceMediaStream.class.getDeclaredField("validList");
+        field.setAccessible(true);
+        Collection<?> validList = (Collection<?>) field.get(stream);
+        synchronized (validList) {
+            return new ArrayList<>(validList);
+        }
     }
 
     /**
